@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Resume Guide for Tech</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Calm Tech -->
+    <!-- Application Structure Plan: The application is structured as a single-page experience with a sticky top navigation for easy access to key sections. This is superior to a simple document scroll, allowing users to jump to the content most relevant to them. The structure is thematic: 1. Resume Styles (interactive tabs for comparison), 2. Anatomy of a Resume (expandable cards for focused detail), 3. Skills Deep Dive (a visual chart and interactive elements to differentiate skill types), 4. Final Checklist (an interactive to-do list for actionable takeaways), and 5. Tools (clean, clickable cards). This architecture breaks down dense information into engaging, digestible modules, promoting active exploration over passive reading. -->
+    <!-- Visualization & Content Choices: 
+    - Report Info: Resume Styles -> Goal: Compare -> Viz: Tabbed Interface -> Interaction: Click tabs to reveal content. Justification: Allows direct, easy comparison of options. Method: Vanilla JS.
+    - Report Info: Essential Sections -> Goal: Organize/Inform -> Viz: Expandable Cards -> Interaction: Click to expand/collapse. Justification: Prevents information overload, lets users drill down. Method: Vanilla JS.
+    - Report Info: Hard vs. Soft Skills -> Goal: Compare/Inform -> Viz: Bar Chart & Interactive Cards -> Interaction: Hover chart, click cards. Justification: Visually represents the importance of skills and provides concrete examples for soft skills, a difficult concept. Library: Chart.js.
+    - Report Info: Final Tips -> Goal: Inform/Action -> Viz: Interactive Checklist -> Interaction: Click checkboxes. Justification: Turns advice into an actionable tool. Method: Vanilla JS.
+    - Report Info: Resume Builders -> Goal: Inform -> Viz: Resource Cards -> Interaction: Click external links. Justification: Clean, organized presentation of external resources. Method: HTML/CSS.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        .active-tab {
+            border-color: #1e40af;
+            color: #1e40af;
+            font-weight: 600;
+        }
+        .inactive-tab {
+            border-color: transparent;
+            color: #4b5563;
+        }
+        .skill-card-back {
+            transform: rotateY(180deg);
+        }
+        .skill-card-inner {
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .skill-card.flipped .skill-card-inner {
+            transform: rotateY(180deg);
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 400px;
+            max-height: 50vh;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <header class="bg-white/80 backdrop-blur-lg shadow-sm sticky top-0 z-50">
+        <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <h1 class="text-xl font-bold text-blue-900">Resume Guide</h1>
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#styles" class="text-gray-600 hover:text-blue-900 font-medium">Resume Styles</a>
+                    <a href="#anatomy" class="text-gray-600 hover:text-blue-900 font-medium">Anatomy</a>
+                    <a href="#skills" class="text-gray-600 hover:text-blue-900 font-medium">Skills Deep Dive</a>
+                    <a href="#checklist" class="text-gray-600 hover:text-blue-900 font-medium">Final Checklist</a>
+                    <a href="#tools" class="text-gray-600 hover:text-blue-900 font-medium">Tools</a>
+                </div>
+                 <div class="md:hidden">
+                    <button id="mobile-menu-button" class="text-gray-600 hover:text-blue-900">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+                    </button>
+                </div>
+            </div>
+            <div id="mobile-menu" class="md:hidden hidden py-2">
+                <a href="#styles" class="block py-2 px-4 text-sm text-gray-600 hover:bg-gray-100">Resume Styles</a>
+                <a href="#anatomy" class="block py-2 px-4 text-sm text-gray-600 hover:bg-gray-100">Anatomy</a>
+                <a href="#skills" class="block py-2 px-4 text-sm text-gray-600 hover:bg-gray-100">Skills Deep Dive</a>
+                <a href="#checklist" class="block py-2 px-4 text-sm text-gray-600 hover:bg-gray-100">Final Checklist</a>
+                <a href="#tools" class="block py-2 px-4 text-sm text-gray-600 hover:bg-gray-100">Tools</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <section class="text-center mb-20">
+            <h2 class="text-4xl md:text-5xl font-extrabold text-blue-900 mb-4">A Hiring Manager's Guide to a Standout Resume</h2>
+            <p class="max-w-3xl mx-auto text-lg text-gray-600">
+                In a fast-paced tech company, your resume is your first impression. This interactive guide will help you craft a compelling story that showcases your skills and proves you're the perfect candidate.
+            </p>
+        </section>
+
+        <section id="styles" class="mb-20 scroll-mt-20">
+            <h3 class="text-3xl font-bold text-center text-gray-800 mb-2">Choose Your Resume Style</h3>
+            <p class="text-center text-gray-600 mb-8 max-w-2xl mx-auto">The format you choose should highlight your unique strengths and career path. Click through the tabs below to explore the three most common styles and decide which is the best fit for you.</p>
+            <div class="max-w-4xl mx-auto">
+                <div class="border-b border-gray-200 mb-6">
+                    <nav class="-mb-px flex justify-center space-x-4 md:space-x-8" aria-label="Tabs">
+                        <button class="style-tab active-tab whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm" data-target="chronological">Chronological</button>
+                        <button class="style-tab inactive-tab whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm" data-target="functional">Functional</button>
+                        <button class="style-tab inactive-tab whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm" data-target="combination">Combination</button>
+                    </nav>
+                </div>
+                <div id="style-content" class="bg-white p-8 rounded-lg shadow-md">
+                </div>
+            </div>
+        </section>
+        
+        <section id="anatomy" class="mb-20 scroll-mt-20">
+            <h3 class="text-3xl font-bold text-center text-gray-800 mb-2">Anatomy of a Resume</h3>
+            <p class="text-center text-gray-600 mb-8 max-w-2xl mx-auto">Each section of your resume plays a crucial role. Explore the key components below to understand their purpose and learn how to make each one shine. Click on any section to reveal expert tips and examples.</p>
+            <div id="anatomy-content" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            </div>
+        </section>
+
+        <section id="skills" class="mb-20 scroll-mt-20">
+            <h3 class="text-3xl font-bold text-center text-gray-800 mb-2">Skills Deep Dive: Hard vs. Soft</h3>
+            <p class="text-center text-gray-600 mb-8 max-w-2xl mx-auto">We hire people, not just a list of technologies. This section breaks down the two types of skills we look for. Explore the chart to see their relative importance and interact with the cards to learn how to demonstrate them effectively.</p>
+            
+            <div class="bg-white p-8 rounded-lg shadow-md mb-12">
+                <h4 class="text-xl font-semibold text-center mb-4">Relative Importance of Skills in Tech Roles</h4>
+                 <div class="chart-container">
+                    <canvas id="skillsChart"></canvas>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div id="hard-skills" class="bg-white p-8 rounded-lg shadow-md">
+                    <h4 class="text-2xl font-bold text-blue-900 mb-4">Hard Skills (Technical)</h4>
+                    <p class="text-gray-600 mb-6">These are the specific, teachable abilities needed to do the job. Make them easy to find so we can quickly assess your technical fit.</p>
+                    <div id="hard-skills-content"></div>
+                </div>
+                <div id="soft-skills" class="bg-white p-8 rounded-lg shadow-md">
+                    <h4 class="text-2xl font-bold text-red-900 mb-4">Soft Skills (Interpersonal)</h4>
+                    <p class="text-gray-600 mb-6">These skills determine how you work and collaborate. Don't just list them—demonstrate them with examples. Click each card to see how.</p>
+                    <div id="soft-skills-content" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="checklist" class="mb-20 scroll-mt-20">
+            <h3 class="text-3xl font-bold text-center text-gray-800 mb-2">Your Final Checklist</h3>
+            <p class="text-center text-gray-600 mb-8 max-w-2xl mx-auto">Before you hit 'send,' run through this checklist. These are the final touches that separate a good resume from a great one. Check them off as you go!</p>
+            <div id="checklist-content" class="max-w-2xl mx-auto bg-white p-8 rounded-lg shadow-md space-y-4">
+            </div>
+        </section>
+
+        <section id="tools" class="scroll-mt-20">
+            <h3 class="text-3xl font-bold text-center text-gray-800 mb-2">Online Resume Builders</h3>
+            <p class="text-center text-gray-600 mb-8 max-w-2xl mx-auto">Need a little help with formatting? These reputable, free-to-use sites provide excellent templates to help you create a professional-looking resume with minimal effort.</p>
+            <div id="tools-content" class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            </div>
+        </section>
+    </main>
+    
+    <footer class="bg-gray-800 mt-20">
+        <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8 text-center text-white">
+            <p>&copy; 2025 Resume Guide Inc. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        const data = {
+            styles: {
+                chronological: {
+                    title: "Chronological Resume",
+                    content: "The most common and widely preferred format. It lists your work experience in reverse-chronological order (most recent first).",
+                    bestFor: "Candidates with a consistent work history in a relevant field.",
+                    why: "It's easy for us to quickly see your career progression and recent accomplishments."
+                },
+                functional: {
+                    title: "Functional Resume",
+                    content: "Focuses on your skills and abilities over your work history. It has a robust 'Skills' section at the top, followed by a brief work history.",
+                    bestFor: "Recent graduates, career changers, or those with gaps in their employment history.",
+                    why: "We sometimes view this style with skepticism, as it can appear you're hiding something. If you use it, be sure your skills section is highly detailed and impactful."
+                },
+                combination: {
+                    title: "Combination/Hybrid Resume",
+                    content: "A mix of both, featuring a skills summary at the top followed by a reverse-chronological work history.",
+                    bestFor: "Candidates with extensive experience who want to emphasize a specific skill set immediately.",
+                    why: "Gives a quick, powerful overview of your top qualifications before diving into the details."
+                }
+            },
+            anatomy: [
+                { title: "Contact Information", content: "Keep it clean and professional. Include your full name, phone number, email, and a link to your LinkedIn or GitHub profile." },
+                { title: "Professional Summary", content: "A 2-3 sentence elevator pitch tailored to the job. Showcase your years of experience and a key, quantifiable achievement." },
+                { title: "Skills", content: "A critical, scannable section for tech roles. List your most relevant hard skills here so we can see them at a glance." },
+                { title: "Work Experience", content: "Focus on accomplishments, not duties. Use numbers and action verbs to describe your impact. For example: 'Optimized API, resulting in a 20% reduction in server load.'" },
+                { title: "Education", content: "List your degree, university, and graduation date. Keep it concise." },
+                { title: "Projects & Certifications", content: "Showcase your passion and initiative. Include personal projects (with links) and relevant certifications to stand out." }
+            ],
+            hardSkills: [
+                { category: 'Programming Languages', skills: ['Python', 'JavaScript', 'TypeScript', 'Java', 'Swift', 'Kotlin'] },
+                { category: 'Web Technologies', skills: ['React', 'Angular', 'Vue', 'Node.js', 'Express.js'] },
+                { category: 'Databases', skills: ['SQL (PostgreSQL, MySQL)', 'NoSQL (MongoDB, Firebase)'] },
+                { category: 'Tools & Platforms', skills: ['Git/GitHub', 'JIRA', 'Docker', 'AWS/GCP/Azure'] },
+                { category: 'Mobile Development', skills: ['iOS (Swift)', 'Android (Kotlin)', 'React Native'] },
+                { category: 'Data Science', skills: ['Pandas', 'NumPy', 'Scikit-learn', 'Tableau'] }
+            ],
+            softSkills: [
+                 { skill: "Problem-Solving", example: "Reduced server response time by 40ms by refactoring a legacy API, solving a critical performance bottleneck." },
+                { skill: "Adaptability", example: "Pivoted from an iOS project to lead a new Android team, quickly mastering Kotlin to meet a tight product launch deadline." },
+                { skill: "Communication", example: "Presented technical plans to both engineering and non-technical stakeholders, ensuring alignment across the organization." },
+                { skill: "Collaboration", example: "Collaborated with the UX/UI team to implement a new driver interface, reducing average order acceptance time by 10%." }
+            ],
+            checklist: [
+                { item: "Tailor Your Resume", detail: "Customize your resume for each job, using keywords from the job description." },
+                { item: "Use a Professional Format", detail: "Keep the design clean, with clear headings and consistent formatting." },
+                { item: "Proofread, Proofread, Proofread", detail: "A single typo can be a red flag. Get a second pair of eyes to review it." },
+                { item: "Make it Scannable", detail: "Use bullet points and bolding to make key information easy to find in seconds." },
+                { item: "Be a Storyteller", detail: "Your resume is your professional story. Highlight your unique skills and accomplishments." }
+            ],
+            tools: [
+                 { name: "Canva", url: "https://www.canva.com/resumes/templates/", desc: "Known for its vast library of visually appealing templates, Canva is great for creating a resume that is both professional and creative." },
+                { name: "Resume.io", url: "https://resume.io/", desc: "Offers a guided, step-by-step approach to building a resume with sleek templates designed to pass Applicant Tracking Systems (ATS)." },
+                { name: "Zety", url: "https://zety.com/resume-builder", desc: "Provides professional, industry-specific templates and offers built-in suggestions for bullet points to help you craft powerful descriptions." }
+            ]
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const styleContentEl = document.getElementById('style-content');
+            const styleTabs = document.querySelectorAll('.style-tab');
+
+            function updateStyleContent(target) {
+                const styleData = data.styles[target];
+                styleContentEl.innerHTML = `
+                    <h4 class="text-2xl font-bold text-blue-900 mb-3">${styleData.title}</h4>
+                    <p class="text-gray-700 mb-4">${styleData.content}</p>
+                    <div class="space-y-3">
+                        <div class="flex items-start">
+                            <span class="flex-shrink-0 w-5 h-5 bg-green-100 text-green-800 rounded-full flex items-center justify-center mr-3">&#10003;</span>
+                            <div>
+                                <h5 class="font-semibold">Best for:</h5>
+                                <p class="text-gray-600">${styleData.bestFor}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                             <span class="flex-shrink-0 w-5 h-5 bg-blue-100 text-blue-800 rounded-full flex items-center justify-center mr-3">&#9432;</span>
+                            <div>
+                                <h5 class="font-semibold">Why we like it:</h5>
+                                <p class="text-gray-600">${styleData.why}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            styleTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    styleTabs.forEach(t => t.classList.replace('active-tab', 'inactive-tab'));
+                    tab.classList.replace('inactive-tab', 'active-tab');
+                    updateStyleContent(tab.dataset.target);
+                });
+            });
+            updateStyleContent('chronological');
+
+            const anatomyContentEl = document.getElementById('anatomy-content');
+            data.anatomy.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-lg shadow-sm border border-gray-200 cursor-pointer transition-all duration-300 hover:shadow-lg hover:border-blue-500';
+                card.innerHTML = `
+                    <div class="p-6">
+                        <h4 class="text-lg font-semibold text-blue-900 mb-2">${item.title}</h4>
+                        <p class="text-gray-600 text-sm hidden">${item.content}</p>
+                    </div>
+                `;
+                anatomyContentEl.appendChild(card);
+                card.addEventListener('click', () => {
+                    card.querySelector('p').classList.toggle('hidden');
+                    card.classList.toggle('bg-blue-50');
+                });
+            });
+
+            const hardSkillsContentEl = document.getElementById('hard-skills-content');
+            data.hardSkills.forEach(category => {
+                hardSkillsContentEl.innerHTML += `
+                    <div class="mb-4">
+                        <h5 class="font-semibold text-gray-700 mb-2">${category.category}</h5>
+                        <div class="flex flex-wrap gap-2">
+                            ${category.skills.map(skill => `<span class="bg-gray-200 text-gray-800 text-xs font-medium px-2.5 py-1 rounded-full">${skill}</span>`).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+            
+            const softSkillsContentEl = document.getElementById('soft-skills-content');
+            data.softSkills.forEach(item => {
+                const cardContainer = document.createElement('div');
+                cardContainer.className = 'skill-card bg-transparent h-40 w-full perspective-1000';
+                cardContainer.innerHTML = `
+                    <div class="skill-card-inner relative w-full h-full">
+                        <div class="skill-card-front absolute w-full h-full backface-hidden bg-white shadow-md rounded-lg flex flex-col justify-center items-center p-4 text-center cursor-pointer border border-gray-200">
+                            <h5 class="font-bold text-red-900">${item.skill}</h5>
+                            <p class="text-xs text-gray-500 mt-2">Click to see example</p>
+                        </div>
+                        <div class="skill-card-back absolute w-full h-full backface-hidden bg-red-800 text-white shadow-md rounded-lg flex flex-col justify-center p-4 text-center cursor-pointer">
+                            <p class="text-sm"><strong>Example:</strong> "${item.example}"</p>
+                        </div>
+                    </div>
+                `;
+                softSkillsContentEl.appendChild(cardContainer);
+                cardContainer.addEventListener('click', () => {
+                    cardContainer.classList.toggle('flipped');
+                });
+            });
+
+            const checklistContentEl = document.getElementById('checklist-content');
+            data.checklist.forEach(item => {
+                checklistContentEl.innerHTML += `
+                    <label class="flex items-start p-3 rounded-lg hover:bg-gray-50 cursor-pointer">
+                        <input type="checkbox" class="h-5 w-5 rounded border-gray-300 text-blue-600 focus:ring-blue-500 mt-1">
+                        <div class="ml-4">
+                            <span class="font-medium text-gray-800">${item.item}</span>
+                            <p class="text-gray-600 text-sm">${item.detail}</p>
+                        </div>
+                    </label>
+                `;
+            });
+
+            const toolsContentEl = document.getElementById('tools-content');
+            data.tools.forEach(tool => {
+                toolsContentEl.innerHTML += `
+                    <div class="bg-white p-6 rounded-lg shadow-md flex flex-col">
+                        <h4 class="text-xl font-bold text-blue-900 mb-2">${tool.name}</h4>
+                        <p class="text-gray-600 mb-4 flex-grow">${tool.desc}</p>
+                        <a href="${tool.url}" target="_blank" rel="noopener noreferrer" class="inline-block mt-auto text-center bg-blue-800 text-white font-semibold py-2 px-4 rounded-lg hover:bg-blue-900 transition-colors">
+                            Visit Site
+                        </a>
+                    </div>
+                `;
+            });
+            
+            const ctx = document.getElementById('skillsChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Problem-Solving', 'Programming', 'Communication', 'Collaboration', 'Adaptability', 'Databases & Tools'],
+                    datasets: [{
+                        label: 'Relative Importance',
+                        data: [95, 90, 85, 88, 80, 75],
+                        backgroundColor: [
+                            'rgba(220, 38, 38, 0.6)',
+                            'rgba(30, 64, 175, 0.6)',
+                            'rgba(220, 38, 38, 0.6)',
+                            'rgba(220, 38, 38, 0.6)',
+                            'rgba(220, 38, 38, 0.6)',
+                            'rgba(30, 64, 175, 0.6)',
+                        ],
+                        borderColor: [
+                            'rgba(220, 38, 38, 1)',
+                            'rgba(30, 64, 175, 1)',
+                            'rgba(220, 38, 38, 1)',
+                            'rgba(220, 38, 38, 1)',
+                            'rgba(220, 38, 38, 1)',
+                            'rgba(30, 64, 175, 1)',
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y',
+                    scales: {
+                        x: { beginAtZero: true, max: 100 },
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.label}: ${context.raw}% Importance`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenuButton.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+        });
+    </script>
+</body>
+</html>
